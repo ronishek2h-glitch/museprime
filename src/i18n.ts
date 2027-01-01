@@ -8,15 +8,15 @@ const translations: Readonly<Record<string, string>> = english;
 function loadLanguage(): AppLanguage {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en") return saved;
+    if (saved === "en") return saved;
   } catch {
   }
-  return /^zh(?:-|$)/i.test(navigator.language) ? "zh-CN" : "en";
+  return "en";
 }
 
 let language = loadLanguage();
 document.documentElement.lang = language;
-document.title = language === "en" ? "MusePrime · AI Account Manager" : "MusePrime";
+document.title = language === "en" ? "AI Workspace by Rokibul · AI Account Manager" : "AI Workspace by Rokibul";
 
 export function getLanguage(): AppLanguage {
   return language;
@@ -25,7 +25,7 @@ export function getLanguage(): AppLanguage {
 export function setLanguage(next: AppLanguage): void {
   language = next;
   document.documentElement.lang = next;
-  document.title = next === "en" ? "MusePrime · AI Account Manager" : "MusePrime";
+  document.title = next === "en" ? "AI Workspace by Rokibul · AI Account Manager" : "AI Workspace by Rokibul";
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
   } catch {
