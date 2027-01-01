@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 const DEFAULT_STATUS_URL: &str =
-  "https://raw.githubusercontent.com/shihabx01/museprime/main/docs/status.json";
+  "";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -181,8 +181,8 @@ pub async fn run_fetch_live_fix_status() -> Result<LiveFixStatusResponse, String
 }
 
 const PROMPT_VAULT_URLS: &[&str] = &[
-  "https://shihabx01.github.io/museprime/prompts.json",
-  "https://raw.githubusercontent.com/shihabx01/museprime/main/docs/prompts.json",
+  "",
+  "",
 ];
 
 #[derive(Debug, Serialize, Deserialize)]
