@@ -1,4 +1,4 @@
-name: Build & Release (Windows + Android)
+name: Build AI Workspace (Windows + Android)
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ on:
       - ".github/workflows/release.yml"
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
           TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "Releasing MusePrime ${VERSION} (${TAG})"
+          echo "Building AI Workspace by Rokibul ${VERSION} (${TAG})"
 
   windows:
     name: Windows x64 (MSI + Portable ZIP)
@@ -81,9 +81,7 @@ jobs:
       - name: Fetch sing-box sidecar binaries
         run: node scripts/fetch-sing-box.mjs --targets x86_64-pc-windows-msvc
 
-      - name: Build MusePrime (Tauri, MSI installer)
-        env:
-          MUSEPRIME_REPORT_WEBHOOK_URL: ${{ secrets.MUSEPRIME_REPORT_WEBHOOK_URL }}
+      - name: Build AI Workspace by Rokibul (Tauri, MSI installer)
         run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi --config src-tauri/tauri.desktop.conf.json --ci
 
       - name: Collect Windows packages (MSI + Portable ZIP)
@@ -103,22 +101,22 @@ jobs:
             echo "::error::Compiled museprime.exe not found at $app_bin"
             exit 1
           fi
-          cp "$msi" "out/MusePrime_${VER}_x64.msi"
-          mkdir -p "portable_stage/MusePrime_${VER}_x64"
-          cp "$app_bin" "portable_stage/MusePrime_${VER}_x64/MusePrime.exe"
+          cp "$msi" "out/AIWorkspace_${VER}_x64.msi"
+          mkdir -p "portable_stage/AIWorkspace_${VER}_x64"
+          cp "$app_bin" "portable_stage/AIWorkspace_${VER}_x64/AIWorkspace.exe"
           if [ -f "$sing_bin" ]; then
-            cp "$sing_bin" "portable_stage/MusePrime_${VER}_x64/sing-box.exe"
+            cp "$sing_bin" "portable_stage/AIWorkspace_${VER}_x64/sing-box.exe"
           fi
-          powershell.exe -NoProfile -Command "Compress-Archive -Path 'portable_stage/MusePrime_${VER}_x64' -DestinationPath 'out/MusePrime_${VER}_x64-portable.zip' -Force"
+          powershell.exe -NoProfile -Command "Compress-Archive -Path 'portable_stage/AIWorkspace_${VER}_x64' -DestinationPath 'out/AIWorkspace_${VER}_x64-portable.zip' -Force"
           ls -lh out
 
       - name: Upload Windows packages artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-windows-x64
+          name: aiworkspace-windows-x64
           path: |
-            out/MusePrime_*_x64.msi
-            out/MusePrime_*_x64-portable.zip
+            out/AIWorkspace_*_x64.msi
+            out/AIWorkspace_*_x64-portable.zip
           if-no-files-found: error
 
   android:
@@ -230,7 +228,6 @@ jobs:
       - name: Build universal signed APK (ARM64 + ARMv7a)
         env:
           SINGBOX_ANDROID_ABIS: arm64-v8a,armeabi-v7a
-          MUSEPRIME_REPORT_WEBHOOK_URL: ${{ secrets.MUSEPRIME_REPORT_WEBHOOK_URL }}
         run: npm run tauri -- android build --apk --target aarch64 --target armv7 --ci
 
       - name: Collect & verify signed universal APK
@@ -261,109 +258,13 @@ jobs:
               exit 1
             fi
           done
-          cp "$apk" "out/MusePrime_${VER}_android.apk"
+          cp "$apk" "out/AIWorkspace_${VER}_android.apk"
           ls -lh out
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-android-apk
-          path: out/MusePrime_*_android.apk
+          name: aiworkspace-android-apk
+          path: out/AIWorkspace_*_android.apk
           if-no-files-found: error
 
-  publish:
-    name: Publish Latest GitHub Release + latest.json
-    needs: [version, windows, android]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 10
-
-      - name: Download Windows & Android artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-
-      - name: Generate latest.json manifest & release notes
-        env:
-          VER: ${{ needs.version.outputs.version }}
-          TAG: ${{ needs.version.outputs.tag }}
-          REPO: ${{ github.repository }}
-        run: |
-          ls -lh dist
-          git log -n 6 --pretty=format:"- %s" > release_notes.txt
-          python3 - <<'PY'
-          import datetime, hashlib, json, os, pathlib
-
-          ver = os.environ["VER"]
-          tag = os.environ["TAG"]
-          repo = os.environ["REPO"]
-          dist = pathlib.Path("dist")
-          notes = pathlib.Path("release_notes.txt").read_text(encoding="utf-8").strip()
-          base = f"https://github.com/{repo}/releases/download/{tag}"
-
-          def asset_info(filename):
-              p = dist / filename
-              h = hashlib.sha256()
-              with p.open("rb") as f:
-                  for chunk in iter(lambda: f.read(1 << 20), b""):
-                      h.update(chunk)
-              return {
-                  "url": f"{base}/{filename}",
-                  "sha256": h.hexdigest(),
-                  "filename": filename,
-                  "size": p.stat().st_size,
-              }
-
-          msi_name = f"MusePrime_{ver}_x64.msi"
-          apk_name = f"MusePrime_{ver}_android.apk"
-          manifest = {
-              "version": ver,
-              "notes": notes,
-              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "release_page_url": f"https://github.com/{repo}/releases/tag/{tag}",
-              "platforms": {
-                  "windows": asset_info(msi_name),
-                  "android": asset_info(apk_name),
-              },
-          }
-          (dist / "latest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-          print((dist / "latest.json").read_text(encoding="utf-8"))
-          PY
-
-      - name: Publish Latest Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VER: ${{ needs.version.outputs.version }}
-          TAG: ${{ needs.version.outputs.tag }}
-        run: |
-          {
-            echo "### ✨ What's New in MusePrime v${VER}"
-            echo ""
-            cat release_notes.txt
-            echo ""
-            echo "### ⬇️ Download"
-            echo ""
-            echo "| Platform | Package |"
-            echo "| :--- | :--- |"
-            echo "| 🪟 **Windows x64 (MSI Installer — Recommended)** | \`MusePrime_${VER}_x64.msi\` |"
-            echo "| 🪟 **Windows x64 (Portable ZIP — No Install)** | \`MusePrime_${VER}_x64-portable.zip\` |"
-            echo "| 🤖 **Android (Universal — ARM64 + ARMv7a)** | \`MusePrime_${VER}_android.apk\` |"
-            echo ""
-            echo "> **Windows SmartScreen Note:** MusePrime is 100% open source and built transparently via GitHub Actions. Because this free indie release is not signed with a paid EV certificate, Windows SmartScreen may show an unrecognized publisher prompt — click **More info → Run anyway** (or use the **Portable \`.zip\`**)."
-            echo ""
-            echo "> **In-App Auto-Updates:** Already on v0.9.6+? Open MusePrime on Windows or Android and check for updates inside the app to download and install new releases in 1 click without uninstalling."
-          } > release_body.md
-
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-            gh release edit "$TAG" --latest --notes-file release_body.md
-          else
-            gh release create "$TAG" dist/* \
-              --latest \
-              --target "$GITHUB_SHA" \
-              --title "MusePrime v${VER}" \
-              --notes-file release_body.md
-          fi
