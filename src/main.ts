@@ -335,13 +335,13 @@ type AccountDraft = {
 };
 
 const TIMEZONE_PRESETS: Array<{ label: string; value: string }> = [
-  { label: "跟随系统", value: "" },
-  { label: "纽约", value: "America/New_York" },
-  { label: "洛杉矶", value: "America/Los_Angeles" },
-  { label: "伦敦", value: "Europe/London" },
-  { label: "东京", value: "Asia/Tokyo" },
-  { label: "新加坡", value: "Asia/Singapore" },
-  { label: "上海", value: "Asia/Shanghai" },
+  { label: "System default", value: "" },
+  { label: "New York", value: "America/New_York" },
+  { label: "Los Angeles", value: "America/Los_Angeles" },
+  { label: "London", value: "Europe/London" },
+  { label: "Tokyo", value: "Asia/Tokyo" },
+  { label: "Singapore", value: "Asia/Singapore" },
+  { label: "Shanghai", value: "Asia/Shanghai" },
   { label: "UTC", value: "UTC" },
 ];
 
@@ -910,7 +910,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
             .replace(/\s+/g, " ")
             .trim();
           if (line) {
-            const part = `--- 第 ${pageNum} 页 ---\n${line}`;
+            const part = `--- Page ${pageNum} ---\n${line}`;
             chunks.push(part);
             totalLen += part.length;
             if (totalLen >= 50_000) break;
@@ -920,7 +920,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
         }
       }
       if (pdf.numPages > maxPages && chunks.length > 0) {
-        chunks.push(`...（PDF 共 ${pdf.numPages} 页，已提取前 ${maxPages} 页）`);
+        chunks.push(`...(PDF has ${pdf.numPages} pages, extracted first ${maxPages})`);
       }
       return chunks.join("\n\n").slice(0, 50_000);
     } finally {
@@ -1911,19 +1911,19 @@ function isUnsupportedProviderId(
 
 const GROUP_SKILL_PRESETS: Array<Omit<GroupSharedSkill, "id" | "enabled">> = [
   {
-    name: "极致简洁中文",
-    description: "约束各成员直接给结论和关键点，禁止寒暄和铺垫。",
-    content: "统一使用简体中文回复；直接给结论、关键依据和可执行方案，禁止客套和冗余铺垫。",
+    name: "Ultra concise",
+    description: "Members give conclusions and key points directly, no small talk.",
+    content: "Reply concisely; give the conclusion, key evidence and actionable steps, no filler.",
   },
   {
-    name: "架构与风险评审",
-    description: "从稳定性、边界情况、安全性和性能四个维度输出意见。",
-    content: "分析技术方案时优先检查边界情况、并发竞争、权限安全与资源占用，明确指出取舍与潜在风险。",
+    name: "Architecture and risk review",
+    description: "Review stability, edge cases, security and performance.",
+    content: "When analysing a technical plan, check edge cases, concurrency, permissions and resource use first; state trade-offs and risks clearly.",
   },
   {
-    name: "交叉事实核查",
-    description: "要求先指出前序发言或前提中的漏洞，再补充新结论。",
-    content: "若共享上下文或前序成员发言存在矛盾、假设漏洞或遗漏，请先指出修正，再给出补充判断。",
+    name: "Cross fact-check",
+    description: "Point out flaws in earlier statements or premises before adding conclusions.",
+    content: "If shared context or earlier statements contain contradictions, faulty assumptions or gaps, point them out and correct them before adding your judgement.",
   },
 ];
 
@@ -1940,8 +1940,8 @@ const BRAIN_MODEL_PRESETS: Array<{
 }> = [
   {
     presetId: "magpie",
-    label: "Magpie 本地",
-    name: "内置大脑",
+    label: "Magpie local",
+    name: "Built-in brain",
     baseUrl: "http://127.0.0.1:3425/v1",
     model: "claude-sonnet-4",
     supportsVision: true,
@@ -1949,7 +1949,7 @@ const BRAIN_MODEL_PRESETS: Array<{
   {
     presetId: "openai",
     label: "OpenAI",
-    name: "内置大脑",
+    name: "Built-in brain",
     baseUrl: "https://api.openai.com/v1",
     model: "gpt-4o",
     supportsVision: true,
@@ -1957,15 +1957,15 @@ const BRAIN_MODEL_PRESETS: Array<{
   {
     presetId: "openrouter",
     label: "OpenRouter",
-    name: "内置大脑",
+    name: "Built-in brain",
     baseUrl: "https://openrouter.ai/api/v1",
     model: "anthropic/claude-sonnet-4",
     supportsVision: true,
   },
   {
     presetId: "gemini",
-    label: "Gemini 兼容",
-    name: "内置大脑",
+    label: "Gemini compatible",
+    name: "Built-in brain",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     model: "gemini-2.5-pro",
     supportsVision: true,
@@ -1973,15 +1973,15 @@ const BRAIN_MODEL_PRESETS: Array<{
   {
     presetId: "deepseek",
     label: "DeepSeek",
-    name: "内置大脑",
+    name: "Built-in brain",
     baseUrl: "https://api.deepseek.com/v1",
     model: "deepseek-chat",
     supportsVision: false,
   },
   {
     presetId: "ollama",
-    label: "Ollama 本地",
-    name: "内置大脑",
+    label: "Ollama local",
+    name: "Built-in brain",
     baseUrl: "http://127.0.0.1:11434/v1",
     model: "qwen2.5vl:7b",
     supportsVision: true,
@@ -2034,7 +2034,7 @@ const EXTERNAL_AGENT_PRESETS: Array<{
   },
   {
     presetId: "gemini",
-    label: "Gemini 兼容",
+    label: "Gemini compatible",
     kind: "openai_api",
     name: "Gemini-2.5-Pro",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
@@ -2045,7 +2045,7 @@ const EXTERNAL_AGENT_PRESETS: Array<{
   },
   {
     presetId: "ollama",
-    label: "Ollama 本地",
+    label: "Ollama local",
     kind: "openai_api",
     name: "Ollama-Qwen",
     baseUrl: "http://127.0.0.1:11434/v1",
@@ -2338,7 +2338,7 @@ let nativeLanguageUpdate = Promise.resolve();
 
 function syncNativeLanguage(): Promise<void> {
   const language = getLanguage();
-  document.title = "MusePrime";
+  document.title = "AI Workspace by Rokibul";
   nativeLanguageUpdate = nativeLanguageUpdate
     .then(() => invoke<void>("set_app_language", { language }))
     .catch(() => {});
@@ -2400,13 +2400,13 @@ applyTheme();
 
 const APPEARANCE_STORAGE_KEY = "maam_appearance_v1";
 const ACCENT_PRESETS: Array<{ label: string; color: string }> = [
-  { label: "紫罗兰", color: "#6d28d9" },
-  { label: "科技蓝", color: "#2563eb" },
-  { label: "青碧", color: "#0891b2" },
-  { label: "翠绿", color: "#10b981" },
-  { label: "暖橙", color: "#f97316" },
-  { label: "霓虹粉", color: "#ec4899" },
-  { label: "极简灰", color: "#64748b" },
+  { label: "Violet", color: "#6d28d9" },
+  { label: "Tech blue", color: "#2563eb" },
+  { label: "Teal", color: "#0891b2" },
+  { label: "Emerald", color: "#10b981" },
+  { label: "Warm orange", color: "#f97316" },
+  { label: "Neon pink", color: "#ec4899" },
+  { label: "Minimal grey", color: "#64748b" },
 ];
 
 const DEFAULT_APPEARANCE: AppearanceConfig = {
@@ -2658,10 +2658,10 @@ const DESKTOP_LIST_MAX_W = 400;
 const DESKTOP_LIST_COLLAPSE_THRESHOLD = 130;
 
 const REPLY_SOUND_PRESETS = [
-  { id: "crystal", label: "清脆琉璃", src: "/sounds/crystal.mp3" },
-  { id: "pop", label: "轻快气泡", src: "/sounds/pop.mp3" },
-  { id: "marimba", label: "温暖木琴", src: "/sounds/marimba.mp3" },
-  { id: "piano", label: "柔和钢琴", src: "/sounds/piano.mp3" },
+  { id: "crystal", label: "Crystal", src: "/sounds/crystal.mp3" },
+  { id: "pop", label: "Pop bubble", src: "/sounds/pop.mp3" },
+  { id: "marimba", label: "Warm marimba", src: "/sounds/marimba.mp3" },
+  { id: "piano", label: "Soft piano", src: "/sounds/piano.mp3" },
 ] as const;
 
 function resolveReplySoundPreset(id?: string | null) {
@@ -4305,8 +4305,8 @@ async function openSpecialThanksModal(force = false): Promise<void> {
         loading: false,
         data: {
           title: "Special Thanks",
-          subtitle: "感谢每一赞赏与支持「叠号」的朋友",
-          footerTip: "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。",
+          subtitle: "Thanks to everyone who supports this app",
+          footerTip: "In no particular order; the list keeps updating.",
           updatedAt: null,
           qq: [],
           wechat: [],
@@ -4688,7 +4688,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
     <header class="glass-topbar" data-wx-drag="1">
       <div class="glass-topbar-left" data-wx-drag="1">
         ${renderAppLogoSvg("glass-topbar-brand-img")}
-        <span class="glass-topbar-title">${"MusePrime"}</span>
+        <span class="glass-topbar-title">${"AI Workspace by Rokibul"}</span>
         <div class="lg-topbar-nav-chips">
           <button class="lg-topbar-chip ${desktopTab === "hub" ? "active" : ""}" data-desktop-tab="hub" type="button">Hub</button>
           <button class="lg-topbar-chip ${desktopTab === "chats" ? "active" : ""}" data-desktop-tab="chats" type="button">Chats</button>
@@ -4712,7 +4712,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
         <div class="glass-seg-pill" data-lg-lens="theme-seg" role="group" aria-label="${tHtml("主题切换")}">
           <button class="glass-seg-btn icon-pill ${themeMode === "light" ? "active" : ""}" data-appearance-theme="light" title="${tHtml("白天")}" type="button">${ICON_THEME_LIGHT}</button>
           <button class="glass-seg-btn icon-pill ${themeMode === "dark" ? "active" : ""}" data-appearance-theme="dark" title="${tHtml("夜晚")}" type="button">${ICON_THEME_DARK}</button>
-          <button class="glass-seg-btn icon-pill ${themeMode === "system" ? "active" : ""}" data-appearance-theme="system" title="${tHtml("跟随系统")}" type="button">${ICON_THEME_SYSTEM}</button>
+          <button class="glass-seg-btn icon-pill ${themeMode === "system" ? "active" : ""}" data-appearance-theme="system" title="${tHtml("System default")}" type="button">${ICON_THEME_SYSTEM}</button>
         </div>
         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
         ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active" title="${tHtml("发现新版本")}" type="button">${tHtml("更新")}</button>` : ""}
@@ -5476,7 +5476,7 @@ function renderDesktopPoolsTab(state: ManagerSnapshot, query: string): string {
                         <span class="wx-brand-tag">${tHtml("{0} 节点{1}", totalNodes, subCount > 0 ? t(" · 含订阅") : "")}</span>
                       </div>
                       <div class="wx-pool-meta">
-                        <span>${tHtml("时区: {0}", escapeHtml(pool.timezone || t("跟随系统")))}</span>
+                        <span>${tHtml("时区: {0}", escapeHtml(pool.timezone || t("System default")))}</span>
                         <span>${tHtml("已绑 {0} 账号", bound.length)}</span>
                       </div>
                       ${
@@ -5694,7 +5694,7 @@ function renderDesktopDetailDrawer(
           ? `<div class="wx-task-deliverables">${(card.deliverables ?? [])
               .map(
                 (d) =>
-                  `<button class="wx-deliv-pill" data-copy-deliverable="${escapeHtml(d.pathOrUrl)}" title="${escapeHtml(`${d.pathOrUrl}（点击复制路径/链接）`)}" type="button">${d.kind === "image" ? "🖼" : d.kind === "url" ? "🔗" : "📄"} ${escapeHtml(d.label || d.pathOrUrl)}</button>`
+                  `<button class="wx-deliv-pill" data-copy-deliverable="${escapeHtml(d.pathOrUrl)}" title="${escapeHtml(`${d.pathOrUrl}(click to copy path/link)`)}" type="button">${d.kind === "image" ? "🖼" : d.kind === "url" ? "🔗" : "📄"} ${escapeHtml(d.label || d.pathOrUrl)}</button>`
               )
               .join("")}</div>`
           : "";
@@ -5903,7 +5903,7 @@ function renderDesktopDetailDrawer(
         <div class="wx-drawer-section-title">${tHtml("网络与环境隔离")}</div>
         <div class="wx-drawer-card">
           <div class="wx-drawer-kv"><span>${tHtml("代理路由")}</span><strong title="${escapeHtml(drawerProxyText)}">${escapeHtml(drawerProxyText)}</strong></div>
-          <div class="wx-drawer-kv"><span>${tHtml("伪装时区")}</span><strong title="${escapeHtml(acc.timezone || t("跟随系统"))}">${escapeHtml(acc.timezone || t("跟随系统"))}</strong></div>
+          <div class="wx-drawer-kv"><span>${tHtml("伪装时区")}</span><strong title="${escapeHtml(acc.timezone || t("System default"))}">${escapeHtml(acc.timezone || t("System default"))}</strong></div>
         </div>
 
         <div class="wx-drawer-section-title">${tHtml("快捷操作")}</div>
@@ -9255,7 +9255,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             ${(["light", "dark", "system"] as const)
               .map(
                 (m) =>
-                  `<button class="appearance-seg-btn ${themeMode === m ? "active" : ""}" data-appearance-theme="${m}" type="button">${m === "light" ? tHtml("白天") : m === "dark" ? tHtml("夜晚") : tHtml("跟随系统")}</button>`
+                  `<button class="appearance-seg-btn ${themeMode === m ? "active" : ""}" data-appearance-theme="${m}" type="button">${m === "light" ? tHtml("白天") : m === "dark" ? tHtml("夜晚") : tHtml("System default")}</button>`
               )
               .join("")}
           </div>
@@ -12617,7 +12617,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
 
   return `
     <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${"MusePrime"}</div>
+      <div class="mobile-im-title">${"AI Workspace by Rokibul"}</div>
       <div class="mobile-im-header-actions">
         <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? tHtml("当前：新消息置前（点击切回固定顺序）") : tHtml("当前：固定顺序，可拖动排序（点击切为新消息置前）")}" aria-label="${tHtml("消息列表排序")}">${ICON_SORT}<span>${desktopChatSortMode === "recent" ? tHtml("最近") : tHtml("固定")}</span></button>
         <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
@@ -12866,7 +12866,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
           ${renderAppLogoSvg("me-profile-logo")}
           <div class="me-profile-meta">
             <div class="me-profile-title-row">
-              <span class="me-profile-name">MusePrime</span>
+              <span class="me-profile-name">AI Workspace by Rokibul</span>
               <span class="account-pro-badge is-pro">∞ Free &amp; Open Source</span>
             </div>
             <div class="me-profile-sub">${state.accounts.length} AI accounts · ${state.groupChats.length} groups · 100% Local-First (No Login Needed)</div>
