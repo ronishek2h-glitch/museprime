@@ -7,9 +7,9 @@ use tauri::Emitter;
 use url::Url;
 
 const LATEST_MANIFEST_URL: &str =
-  "https://github.com/shihabx01/museprime/releases/latest/download/latest.json";
+  "";
 const GITHUB_LATEST_API_URL: &str =
-  "https://api.github.com/repos/shihabx01/museprime/releases/latest";
+  "";
 const RELEASES_PAGE_URL: &str =
   "https://github.com/shihabx01/museprime/releases";
 const RAW_SERVER_URL: &str = match option_env!("DIEHAO_SERVER_URL") {
